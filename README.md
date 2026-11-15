@@ -2,6 +2,10 @@
 
 **Hangman, played in American Sign Language.** Fingerspell letters to your webcam and a machine-learning model turns your signs into guesses.
 
+### ▶ [Play SignMan](https://voh0919.github.io/SignMan/)
+
+No install needed: open the link, allow your camera, and start signing.
+
 ## How it works
 
 1. **Hand tracking:** [MediaPipe Hands](https://github.com/google/mediapipe) (via TensorFlow.js `hand-pose-detection`) finds 21 keypoints on your hand.
