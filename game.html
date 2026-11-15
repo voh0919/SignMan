@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play — SignMan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="SignMan home">Sign<span>Man</span></a>
+    <div class="topbar-actions">
+      <span class="chip score" id="score" aria-live="polite">Wins 0 · Losses 0</span>
+      <button class="btn" id="new-word" type="button">&#8635; <span class="btn-label">New word</span></button>
+    </div>
+  </header>
+
+  <main class="game">
+    <!-- Left: the hangman board -->
+    <section class="panel board-panel" aria-labelledby="board-title">
+      <div class="panel-head">
+        <h2 id="board-title" class="sr-only">Game board</h2>
+        <span class="chip" id="category">Hint: animated characters</span>
+        <div class="lives" id="lives" aria-label="6 guesses left"></div>
+      </div>
+
+      <div class="figure-wrap">
+        <svg class="figure" viewBox="0 0 340 440" role="img" aria-label="Hangman figure">
+          <g class="gallows">
+            <line x1="70" y1="12" x2="250" y2="12" />
+            <line x1="250" y1="12" x2="250" y2="70" />
+            <line x1="70" y1="12" x2="70" y2="420" />
+            <line x1="20" y1="420" x2="140" y2="420" />
+          </g>
+          <circle class="figure-part" cx="250" cy="110" r="40" />
+          <line class="figure-part" x1="250" y1="150" x2="250" y2="270" />
+          <line class="figure-part" x1="250" y1="190" x2="200" y2="240" />
+          <line class="figure-part" x1="250" y1="190" x2="300" y2="240" />
+          <line class="figure-part" x1="250" y1="270" x2="205" y2="340" />
+          <line class="figure-part" x1="250" y1="270" x2="295" y2="340" />
+        </svg>
+      </div>
+
+      <div class="word" id="word" aria-live="polite" aria-label="Hidden word"></div>
+
+      <p class="keyboard-label">Letters guessed so far — or click / type a letter to guess it</p>
+      <div class="keyboard" id="keyboard" aria-label="Alphabet"></div>
+    </section>
+
+    <!-- Right: the camera + live sign detection -->
+    <section class="panel camera-panel" aria-labelledby="camera-title">
+      <div class="panel-head">
+        <h2 id="camera-title" style="font-size:1.4rem">Your sign</h2>
+        <span class="chip" id="status-chip"><span class="dot" id="status-dot"></span><span id="status-text">Starting…</span></span>
+      </div>
+
+      <div class="camera">
+        <video id="cameraStream" autoplay playsinline muted></video>
+
+        <div class="detected" id="detected" aria-live="polite" aria-label="Detected letter">?</div>
+
+        <div class="camera-overlay" id="camera-overlay">
+          <div>
+            <div class="spinner" id="overlay-spinner"></div>
+            <p id="overlay-text">Loading the sign-language model…</p>
+            <button class="btn" id="retry-camera" type="button" hidden>Try camera again</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="confidence" aria-hidden="true"><div class="confidence-bar" id="confidence-bar"></div></div>
+      <div class="confidence-label"><span>Confidence</span><span id="confidence-text">—</span></div>
+
+      <button class="btn btn-primary btn-lg lock-in" id="guess" type="button" disabled>
+        Lock in <span id="lock-letter"></span> <kbd>Space</kbd>
+      </button>
+
+      <ul class="tips">
+        <li>Keep one hand in frame, palm facing the camera, in good light.</li>
+        <li>Hold the sign steady — the letter settles once it's stable.</li>
+        <li><strong>J</strong> and <strong>Z</strong> need motion, so the model can't read them. Use the on-screen letters for those.</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="dialog" id="result-dialog" aria-labelledby="result-title">
+    <div class="dialog-card">
+      <div class="dialog-emoji" id="result-icon" aria-hidden="true">★</div>
+      <h2 id="result-title">You won!</h2>
+      <p id="result-message">The word was <strong>moana</strong>.</p>
+      <div class="dialog-actions">
+        <button class="btn btn-primary" id="play-button" type="button" autofocus>Play again</button>
+        <a class="btn btn-ghost" href="index.html">Home</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Hand tracking (MediaPipe Hands via TF.js hand-pose-detection) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.22.0/dist/tf-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.22.0/dist/tf-backend-webgl.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/hand-pose-detection@2.0.1/dist/hand-pose-detection.min.js"></script>
+  <!-- Letter classifier -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js"></script>
+
+  <script src="game.js"></script>
+  <script src="model.js"></script>
+</body>
+</html>

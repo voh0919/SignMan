@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SignMan — Hangman in American Sign Language</title>
+  <meta name="description" content="Play hangman by fingerspelling letters in American Sign Language to your webcam.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="home">
+    <section class="hero">
+      <span class="eyebrow">Hangman &times; American Sign Language</span>
+      <h1 class="logo">Sign<span>Man</span></h1>
+      <p class="tagline">
+        Guess the hidden word by fingerspelling letters to your webcam.
+        A machine-learning model reads your hand and turns your signs into guesses.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="game.html">Play now</a>
+        <a class="btn btn-lg" href="#how">How to play</a>
+      </div>
+
+      <ol class="steps" id="how">
+        <li class="step">
+          <div class="step-num">1</div>
+          <h3>Allow your camera</h3>
+          <p>SignMan runs entirely in your browser. Video never leaves your device.</p>
+        </li>
+        <li class="step">
+          <div class="step-num">2</div>
+          <h3>Sign a letter</h3>
+          <p>Hold one hand up in good light. The detected letter appears live on screen.</p>
+        </li>
+        <li class="step">
+          <div class="step-num">3</div>
+          <h3>Lock it in</h3>
+          <p>Press <kbd>Space</kbd> or tap <em>Lock in</em> to guess. Six misses and it's game over.</p>
+        </li>
+      </ol>
+
+      <p class="footnote">
+        No camera? You can still play with the on-screen letters or your keyboard.
+      </p>
+    </section>
+  </main>
+</body>
+</html>
