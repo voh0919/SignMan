@@ -104,7 +104,8 @@
   }
 
   function renderScore() {
-    scoreEl.textContent = `Wins ${state.wins} · Losses ${state.losses}`;
+    $('wins').textContent = state.wins;
+    $('losses').textContent = state.losses;
   }
 
   function render() {
