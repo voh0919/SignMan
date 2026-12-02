@@ -4,104 +4,130 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Play SignMan</title>
-  <meta name="theme-color" content="#EFEDFA">
-  <link rel="preload" href="fonts/ahn-800.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#F2F2EF">
+  <link rel="preload" href="fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plex-mono-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="play">
-  <header class="topbar">
-    <a class="brand" href="index.html" aria-label="SignMan home">SignMan</a>
-    <div class="topbar-actions">
-      <p class="score" id="score" aria-live="polite"><span><b id="wins">0</b> won</span><span><b id="losses">0</b> lost</span></p>
-      <button class="btn" id="new-word" type="button">
-        <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="btn-label">New word</span>
-      </button>
-    </div>
-  </header>
+  <div class="page">
+    <header class="bar">
+      <a class="brand" href="index.html" aria-label="SignMan home"><span class="x">SIGNMAN</span><span class="dim">ASL / HANGMAN</span></a>
+      <button class="hud-btn" id="new-word" type="button">[ NEW WORD ]</button>
+      <div class="readouts">
+        <div>LOCAL TIME<b id="clock">--:--:--</b></div>
+        <div id="score" aria-live="polite">WON / LOST<b><span id="wins">00</span> / <span id="losses">00</span></b></div>
+      </div>
+    </header>
 
-  <main class="game">
-    <!-- Camera + live sign detection -->
-    <section class="stage" aria-labelledby="camera-title">
-      <h2 id="camera-title" class="sr-only">Your sign</h2>
-      <div class="camera">
-        <video id="cameraStream" autoplay playsinline muted></video>
+    <main class="game">
+      <!-- The hidden word, as the headline -->
+      <section class="headline" aria-labelledby="word-title">
+        <p class="label"><span id="word-title">[ HIDDEN WORD ]</span> <span id="len">00</span> LETTERS</p>
+        <div class="word x" id="word" aria-live="polite" aria-label="Hidden word"></div>
+        <p class="hint"><span class="tag">HINT</span> <span id="hint-text">…</span></p>
+      </section>
 
-        <p class="status" id="status-chip"><span class="dot" id="status-dot"></span><span id="status-text">Starting…</span></p>
+      <!-- Gallows + misses -->
+      <section class="window subject" aria-labelledby="subject-title">
+        <div class="titlebar"><span id="subject-title">SUBJECT_STATUS</span><span id="miss-label">00 MISSES</span></div>
+        <div class="subject-body">
+          <svg class="figure" viewBox="0 0 340 440" role="img" aria-label="Hangman figure">
+            <g class="gallows"><line x1="70" y1="12" x2="250" y2="12" /><line x1="250" y1="12" x2="250" y2="70" /><line x1="70" y1="12" x2="70" y2="420" /><line x1="20" y1="420" x2="140" y2="420" /></g>
+            <g class="ghost"><circle cx="250" cy="110" r="40" /><line x1="250" y1="150" x2="250" y2="270" /><line x1="250" y1="190" x2="200" y2="240" /><line x1="250" y1="190" x2="300" y2="240" /><line x1="250" y1="270" x2="205" y2="340" /><line x1="250" y1="270" x2="295" y2="340" /></g>
+            <circle class="figure-part" pathLength="1" cx="250" cy="110" r="40" />
+            <line class="figure-part" pathLength="1" x1="250" y1="150" x2="250" y2="270" />
+            <line class="figure-part" pathLength="1" x1="250" y1="190" x2="200" y2="240" />
+            <line class="figure-part" pathLength="1" x1="250" y1="190" x2="300" y2="240" />
+            <line class="figure-part" pathLength="1" x1="250" y1="270" x2="205" y2="340" />
+            <line class="figure-part" pathLength="1" x1="250" y1="270" x2="295" y2="340" />
+          </svg>
+          <div class="misses">
+            <p class="label">MISSES LEFT</p>
+            <div class="lives" id="lives" aria-label="6 guesses left"></div>
+            <p class="x left"><span id="left">06</span><small> / 06</small></p>
+          </div>
+        </div>
+      </section>
 
-        <div class="reading">
-          <div class="detected" id="detected" aria-live="polite" aria-label="Detected letter">?</div>
-          <div class="reading-meta">
-            <span class="reading-label">Confidence</span>
-            <span class="confidence-text" id="confidence-text">—</span>
-            <div class="confidence" aria-hidden="true"><div class="confidence-bar" id="confidence-bar"></div></div>
+      <!-- Camera, with callouts on leader lines -->
+      <section class="stage" aria-labelledby="camera-title">
+        <h2 id="camera-title" class="sr-only">Your sign</h2>
+
+        <div class="cam">
+          <div class="titlebar"><span><span class="dot" id="status-dot"></span> CAM_01 <span id="status-text">STARTING</span></span><span>MIRRORED</span></div>
+          <div class="feed">
+            <svg class="idle-hand" viewBox="0 0 300 350" aria-hidden="true">
+              <g class="bones"><polyline points="150,330 112,296 96,256 116,228 146,216" /><polyline points="150,330 104,196 98,136 96,100 95,68" /><polyline points="104,196 140,186 140,120 140,82 140,48" /><polyline points="140,186 176,190 179,128 181,92 182,62" /><polyline points="176,190 208,206 215,156 219,126 222,100" /><line x1="150" y1="330" x2="208" y2="206" /></g>
+              <g class="joints"><circle cx="150" cy="330" r="4" /><circle cx="146" cy="216" r="4" /><circle cx="95" cy="68" r="4" /><circle cx="140" cy="48" r="4" /><circle cx="182" cy="62" r="4" /><circle cx="222" cy="100" r="4" /><circle cx="104" cy="196" r="4" /><circle cx="140" cy="186" r="4" /><circle cx="176" cy="190" r="4" /><circle cx="208" cy="206" r="4" /></g>
+            </svg>
+            <video id="cameraStream" autoplay playsinline muted></video>
+            <canvas id="handCanvas" aria-hidden="true"></canvas>
+            <div class="scan" aria-hidden="true"></div>
+            <div class="reticle" aria-hidden="true"></div>
+            <div class="camera-overlay" id="camera-overlay">
+              <div>
+                <div class="spinner" id="overlay-spinner"></div>
+                <p id="overlay-text">Loading the sign-language model…</p>
+                <button class="hud-btn" id="retry-camera" type="button" hidden>[ TRY CAMERA AGAIN ]</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="camera-overlay" id="camera-overlay">
-          <div>
-            <div class="spinner" id="overlay-spinner"></div>
-            <p id="overlay-text">Loading the sign-language model…</p>
-            <button class="btn" id="retry-camera" type="button" hidden>Try camera again</button>
+        <div class="callout c-landmarks">
+          <p class="c-head"><span id="landmarks">00</span> / 21 LANDMARKS</p>
+          <p>Your hand's joints, tracked every frame and read as one letter.</p>
+        </div>
+        <div class="callout c-device">
+          <p class="c-head">ON-DEVICE MODEL</p>
+          <p>Runs in your browser. No video leaves this screen.</p>
+        </div>
+
+        <div class="window callout c-readout">
+          <div class="titlebar inv"><span>READOUT // LIVE</span><span class="blink">■</span></div>
+          <div class="readout-body">
+            <div class="detected x" id="detected" aria-live="polite" aria-label="Detected letter">?</div>
+            <div class="conf">CONFIDENCE<b id="confidence-text">—</b>
+              <div class="confidence" aria-hidden="true"><div class="confidence-bar" id="confidence-bar"></div></div>
+            </div>
           </div>
+          <div class="barcode" aria-hidden="true"></div>
         </div>
-      </div>
+        <div class="callout c-stable">
+          <p class="c-head">STABLE <span id="stable">00</span> / 10 FRAMES</p>
+          <p>Hold still. The readout settles before you can lock it in.</p>
+        </div>
+      </section>
 
-      <button class="btn btn-primary btn-lg lock-in" id="guess" type="button" disabled>
-        Lock in <span id="lock-letter"></span> <kbd>Space</kbd>
+      <!-- Alphabet + lock in -->
+      <section class="alpha" aria-labelledby="alpha-title">
+        <p class="label split"><span id="alpha-title">[ ALPHABET ] OR TAP A LETTER</span><span>J + Z NEED MOTION: TAP THEM</span></p>
+        <div class="keyboard" id="keyboard"></div>
+      </section>
+
+      <button class="lock-in" id="guess" type="button" disabled>
+        <span class="lock-top"><span>LOCK IN</span><kbd>SPACE</kbd></span>
+        <span class="lock-bottom"><span class="x">GUESS</span><span class="x lock-letter" id="lock-letter">?</span></span>
       </button>
+    </main>
 
-      <ul class="tips">
-        <li>Hold one hand up, palm toward the camera, in good light.</li>
-        <li>Keep the sign still until the letter settles.</li>
-        <li>J and Z need motion the model can't read, so tap them below.</li>
-      </ul>
-    </section>
-
-    <!-- Hangman board -->
-    <section class="board" aria-labelledby="board-title">
-      <div class="board-head">
-        <h2 id="board-title" class="hint"><span class="hint-label">Hint</span> Animated characters</h2>
-        <div class="lives-wrap">
-          <span class="lives-label">Misses left</span>
-          <div class="lives" id="lives" aria-label="6 guesses left"></div>
-        </div>
-      </div>
-
-      <div class="figure-wrap">
-        <svg class="figure" viewBox="0 0 340 440" role="img" aria-label="Hangman figure">
-          <g class="gallows">
-            <line x1="70" y1="12" x2="250" y2="12" />
-            <line x1="250" y1="12" x2="250" y2="70" />
-            <line x1="70" y1="12" x2="70" y2="420" />
-            <line x1="20" y1="420" x2="140" y2="420" />
-          </g>
-          <circle class="figure-part" cx="250" cy="110" r="40" />
-          <line class="figure-part" x1="250" y1="150" x2="250" y2="270" />
-          <line class="figure-part" x1="250" y1="190" x2="200" y2="240" />
-          <line class="figure-part" x1="250" y1="190" x2="300" y2="240" />
-          <line class="figure-part" x1="250" y1="270" x2="205" y2="340" />
-          <line class="figure-part" x1="250" y1="270" x2="295" y2="340" />
-        </svg>
-      </div>
-
-      <div class="word" id="word" aria-live="polite" aria-label="Hidden word"></div>
-
-      <p class="keyboard-label">Or tap a letter to guess it</p>
-      <div class="keyboard" id="keyboard" aria-label="Alphabet"></div>
-    </section>
-  </main>
+    <footer class="foot">
+      <span>HOLD ONE HAND UP IN GOOD LIGHT</span><span>KEEP STILL UNTIL THE READOUT SETTLES</span><span>SIX MISSES ENDS THE ROUND</span>
+    </footer>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <dialog class="dialog" id="result-dialog" aria-labelledby="result-title">
-    <div class="dialog-card">
-      <div class="dialog-emoji" id="result-icon" aria-hidden="true">★</div>
-      <h2 id="result-title">You got it!</h2>
+  <dialog class="dialog window" id="result-dialog" aria-labelledby="result-title">
+    <div class="titlebar inv"><span id="result-tag">ROUND_COMPLETE</span><span>■</span></div>
+    <div class="dialog-body">
+      <h2 class="x" id="result-title">SOLVED.</h2>
+      <div class="dialog-word x" id="result-word" aria-hidden="true"></div>
       <p id="result-message">The word was <strong>moana</strong>.</p>
       <div class="dialog-actions">
-        <button class="btn btn-primary" id="play-button" type="button" autofocus>Play again</button>
-        <a class="btn btn-ghost" href="index.html">Home</a>
+        <button class="lock-in small" id="play-button" type="button" autofocus>[ NEXT WORD ]</button>
+        <a class="hud-btn" href="index.html">[ HOME ]</a>
       </div>
     </div>
   </dialog>
@@ -114,6 +140,7 @@
   <!-- Letter classifier -->
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js"></script>
 
+  <script src="words.js"></script>
   <script src="game.js"></script>
   <script src="model.js"></script>
 </body>

@@ -109,6 +109,7 @@
     const counts = {};
     for (const l of history) if (l) counts[l] = (counts[l] || 0) + 1;
     const [top, votes] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || [];
+    window.SignMan.setStability(votes || 0);
     return votes >= MIN_VOTES ? top : '';
   }
 
@@ -118,12 +119,14 @@
       if (!document.hidden && video.readyState >= 2) {
         const hands = await detector.estimateHands(video, { flipHorizontal: false });
         if (hands.length && hands[0].keypoints3D) {
+          window.SignMan.drawHand(hands[0].keypoints, video.videoWidth, video.videoHeight);
           const { letter, confidence } = await classify(hands[0].keypoints3D);
           const stable = smooth(letter);
           window.SignMan.setDetected(stable, stable ? confidence : 0);
-          setStatus(stable ? 'Reading your sign' : 'Hold it steady…', true);
+          setStatus(stable ? 'Reading' : 'Hold steady', true);
         } else {
           smooth('');
+          window.SignMan.drawHand(null, video.videoWidth, video.videoHeight);
           window.SignMan.setDetected('', 0);
           setStatus('Show your hand', true);
         }
@@ -138,7 +141,7 @@
     switch (err?.name) {
       case 'NotAllowedError':
       case 'SecurityError':
-        return 'Camera access was blocked. Allow it from the address bar, then try again — or keep playing with the letters on the left.';
+        return 'Camera access was blocked. Allow it from the address bar, then try again — or keep playing with the on-screen letters.';
       case 'NotFoundError':
       case 'OverconstrainedError':
         return 'No camera found. You can still play using the on-screen letters or your keyboard.';
