@@ -54,7 +54,7 @@
   }
 
   async function loadModels() {
-    setStatus('Loading model…');
+    setStatus('Loading model');
     showOverlay('Loading the sign-language model…');
 
     ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
@@ -72,7 +72,7 @@
   }
 
   async function startCamera() {
-    setStatus('Waiting for camera…');
+    setStatus('Waiting');
     showOverlay('Please allow camera access so SignMan can see your hand.');
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -141,16 +141,16 @@
     switch (err?.name) {
       case 'NotAllowedError':
       case 'SecurityError':
-        return 'Camera access was blocked. Allow it from the address bar, then try again — or keep playing with the on-screen letters.';
+        return 'Camera blocked. Allow it from the address bar and try again, or guess with the letters below.';
       case 'NotFoundError':
       case 'OverconstrainedError':
-        return 'No camera found. You can still play using the on-screen letters or your keyboard.';
+        return 'No camera found. Guess with the letters below or your keyboard.';
       case 'NotReadableError':
-        return 'Your camera is being used by another app. Close it and try again.';
+        return 'Your camera is in use by another app. Close it and try again, or guess with the letters below.';
       case 'NotSupportedError':
-        return 'This browser can’t use the camera. Try Chrome, Edge or Safari over https.';
+        return 'This browser can’t use the camera. Try Chrome, Edge or Safari, or guess with the letters below.';
       default:
-        return 'Something went wrong starting sign detection. You can still play with the on-screen letters.';
+        return 'Camera off. Guess with the letters below, or try the camera again.';
     }
   }
 
@@ -164,7 +164,7 @@
       loop();
     } catch (err) {
       console.error(err);
-      setStatus('Camera off');
+      setStatus('Off');
       showOverlay(describeError(err), { spinner: false, retry: true });
     }
   }

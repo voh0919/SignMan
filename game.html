@@ -23,14 +23,14 @@
     <main class="game">
       <!-- The hidden word, as the headline -->
       <section class="headline" aria-labelledby="word-title">
-        <p class="label"><span id="word-title">[ HIDDEN WORD ]</span> <span id="len">00</span> LETTERS</p>
+        <p class="label" id="word-title"><span id="len">0</span> LETTERS</p>
         <div class="word x" id="word" aria-live="polite" aria-label="Hidden word"></div>
         <p class="hint"><span class="tag">HINT</span> <span id="hint-text">…</span></p>
       </section>
 
       <!-- Gallows + misses -->
       <section class="window subject" aria-labelledby="subject-title">
-        <div class="titlebar"><span id="subject-title">SUBJECT_STATUS</span><span id="miss-label">00 MISSES</span></div>
+        <div class="titlebar"><span id="subject-title">SUBJECT_STATUS</span><span class="blink">■</span></div>
         <div class="subject-body">
           <svg class="figure" viewBox="0 0 340 440" role="img" aria-label="Hangman figure">
             <g class="gallows"><line x1="70" y1="12" x2="250" y2="12" /><line x1="250" y1="12" x2="250" y2="70" /><line x1="70" y1="12" x2="70" y2="420" /><line x1="20" y1="420" x2="140" y2="420" /></g>
@@ -84,8 +84,9 @@
           <p>Runs in your browser. No video leaves this screen.</p>
         </div>
 
+        <div class="readout-stack">
         <div class="window callout c-readout">
-          <div class="titlebar inv"><span>READOUT // LIVE</span><span class="blink">■</span></div>
+          <div class="titlebar inv"><span>READOUT</span><span class="blink">■</span></div>
           <div class="readout-body">
             <div class="detected x" id="detected" aria-live="polite" aria-label="Detected letter">?</div>
             <div class="conf">CONFIDENCE<b id="confidence-text">—</b>
@@ -94,26 +95,26 @@
           </div>
           <div class="barcode" aria-hidden="true"></div>
         </div>
+        <button class="lock-in" id="guess" type="button" disabled>
+          <span class="lock-top"><span>LOCK IN</span><kbd>SPACE</kbd></span>
+          <span class="lock-bottom"><span class="x">GUESS</span><span class="x lock-letter" id="lock-letter">?</span></span>
+        </button>
+        </div>
         <div class="callout c-stable">
           <p class="c-head">STABLE <span id="stable">00</span> / 10 FRAMES</p>
           <p>Hold still. The readout settles before you can lock it in.</p>
         </div>
       </section>
 
-      <!-- Alphabet + lock in -->
+      <!-- Alphabet -->
       <section class="alpha" aria-labelledby="alpha-title">
-        <p class="label split"><span id="alpha-title">[ ALPHABET ] OR TAP A LETTER</span><span>J + Z NEED MOTION: TAP THEM</span></p>
+        <p class="label split"><span id="alpha-title">OR TAP A LETTER</span><span>J + Z NEED MOTION: TAP THEM</span></p>
         <div class="keyboard" id="keyboard"></div>
       </section>
-
-      <button class="lock-in" id="guess" type="button" disabled>
-        <span class="lock-top"><span>LOCK IN</span><kbd>SPACE</kbd></span>
-        <span class="lock-bottom"><span class="x">GUESS</span><span class="x lock-letter" id="lock-letter">?</span></span>
-      </button>
     </main>
 
     <footer class="foot">
-      <span>HOLD ONE HAND UP IN GOOD LIGHT</span><span>KEEP STILL UNTIL THE READOUT SETTLES</span><span>SIX MISSES ENDS THE ROUND</span>
+      <span>HOLD ONE HAND UP IN GOOD LIGHT</span><span>SIX MISSES ENDS THE ROUND</span>
     </footer>
   </div>
 

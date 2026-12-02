@@ -63,7 +63,7 @@
   function fitWord() {
     const n = state.word.length || 6;
     const avail = wordEl.clientWidth || 800;
-    wordEl.style.setProperty('--fs', `${Math.max(24, Math.min(112, Math.floor(avail / (n * 0.97 + 0.5))))}px`);
+    wordEl.style.setProperty('--fs', `${Math.max(24, Math.min(90, Math.floor(avail / (n * 0.97 + 0.5))))}px`);
   }
   addEventListener('resize', fitWord);
 
@@ -80,7 +80,7 @@
     dot.className = 'stop';
     dot.textContent = '.';
     wordEl.appendChild(dot);
-    $('len').textContent = pad(state.word.length);
+    $('len').textContent = state.word.length;
     fitWord();
   }
 
@@ -101,7 +101,6 @@
     [...livesEl.children].forEach((el, i) => el.classList.toggle('lost', i >= left));
     livesEl.setAttribute('aria-label', `${left} guess${left === 1 ? '' : 'es'} left`);
     $('left').textContent = pad(left);
-    $('miss-label').textContent = `${pad(misses)} MISS${misses === 1 ? '' : 'ES'}`;
     figureParts.forEach((part, i) => part.classList.toggle('shown', i < misses));
   }
 
@@ -222,7 +221,8 @@
     $('result-word').innerHTML = [...state.word].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('');
     $('result-tag').textContent = won ? 'ROUND_COMPLETE' : 'ROUND_FAILED';
     $('result-title').textContent = won ? 'SOLVED.' : 'OUT OF GUESSES.';
-    $('result-message').textContent = won ? `${state.hint}. ${pad(state.wins)} solved so far.` : `${state.hint}. Try the next one.`;
+    const tries = state.correct.size + state.wrong.size;
+    $('result-message').textContent = won ? `Solved in ${tries} guesses.` : `The word was ${state.word.toUpperCase()}.`;
     dialog.classList.toggle('lost', !won);
     setTimeout(() => dialog.showModal(), won ? 350 : 800);
   }
